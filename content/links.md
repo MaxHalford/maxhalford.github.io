@@ -520,9 +520,7 @@ toc: true
 - [Playa Phone](https://playaphone.com/)
 - [jeffbridges.com](https://www.jeffbridges.com/mainmenu) -- yes, that Jeff Bridges
 - [boxscore.email](https://boxscore.email)
-
-I like these retrocool websites:
-
+- [resend.com/bfcm](https://resend.com/bfcm)
 - [learntarot.com](http://www.learntarot.com/cards.htm)
 - [hyperphysics.phy-astr.gsu.edu](http://hyperphysics.phy-astr.gsu.edu/hbase/hframe.html)
 - [norsys.com](https://www.norsys.com/)
