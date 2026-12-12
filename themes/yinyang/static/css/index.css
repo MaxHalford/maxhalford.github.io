@@ -863,8 +863,13 @@ td {
 
 /* 12. Mermaid --------------------------------------------- */
 
-.mermaid {
-  background-color: white !important;
+.markdown-body .mermaid {
+  overflow-x: auto;
+}
+
+.mermaid > svg {
+  display: block;
+  margin-inline: auto;
 }
 
 /* 13. Dark mode overrides --------------------------------- */
