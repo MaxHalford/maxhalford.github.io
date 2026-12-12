@@ -58,8 +58,35 @@
 {{ if .Page.Store.Get "hasMermaid" }}
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
-    mermaid.initialize({ startOnLoad: false });
-    await mermaid.run({ querySelector: '.mermaid' });
+    const root = document.documentElement;
+    const diagrams = Array.from(document.querySelectorAll('.mermaid'));
+    const sources = diagrams.map(diagram => diagram.innerHTML);
+    let renderedTheme;
+    let pendingRender = Promise.resolve();
+
+    function renderDiagrams() {
+      pendingRender = pendingRender.then(async () => {
+        const theme = root.dataset.theme === 'dark' ? 'dark' : 'default';
+        if (theme === renderedTheme) return;
+
+        mermaid.initialize({ startOnLoad: false, theme });
+        diagrams.forEach((diagram, index) => {
+          diagram.innerHTML = sources[index];
+          diagram.removeAttribute('data-processed');
+        });
+        await mermaid.run({ nodes: diagrams });
+        for (const svg of document.querySelectorAll('.mermaid > svg[viewBox]')) {
+          // Let small diagrams fit while limiting how far wide diagrams shrink.
+          const minWidth = svg.viewBox.baseVal.width * 0.75;
+          svg.style.minWidth = `min(${minWidth}px, 30rem)`;
+        }
+        renderedTheme = theme;
+      }).catch(error => console.error(error));
+    }
+
+    const themeObserver = new MutationObserver(renderDiagrams);
+    themeObserver.observe(root, { attributeFilter: ['data-theme'] });
+    renderDiagrams();
   </script>
 {{ end }}
 
