@@ -6,16 +6,20 @@ To make changes you first have to [install Hugo](https://gohugo.io/getting-start
 
 To publish the changes just push to the `dev` branch, Travis will take care of compiling the website and pushing it to the `master` branch.
 
-## Ideart
+## Thoughts
 
-Add a post under `content/blog/thoughts/` and give it an `ideart` image:
+Add a post under `content/blog/thoughts/` and set its sticker image in the front matter.
 
 ```yaml
-ideart:
-  image: /img/blog/ideart/my-sticker.webp
+thoughts:
+  image: /img/blog/thoughts/my-sticker.webp
   alt: A useful description of the sticker artwork
   width: 1000
   height: 1000
 ```
 
-Run Hugo in the `development` environment, then drag, resize, and tilt the stickers directly on the page. Use **Copy layout** and replace `data/ideart.json` with the copied JSON to publish those positions. Posts without `ideart.image` stay off the wall; development builds show a warning for each one.
+Open `/blog/thoughts/` with Hugo running in the `development` environment. On a wide screen, you can drag, resize, and tilt the stickers. Hugo uses a two-column grid at widths of 760 pixels or less.
+
+The editor saves a draft in the current browser. To publish the desktop positions, use **Copy layout** and replace `data/thoughts.json` with the copied JSON. Commit the file with the site changes. Use **Reset draft** to see the layout from the file again.
+
+Posts without `thoughts.image` stay off the wall. Development builds show a warning for each one.
