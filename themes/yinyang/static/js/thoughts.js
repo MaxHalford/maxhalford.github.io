@@ -1,22 +1,22 @@
 (function () {
   "use strict";
 
-  var surface = document.querySelector(".ideart-surface");
-  var stickers = Array.from(document.querySelectorAll(".ideart-sticker"));
-  var dialog = document.getElementById("ideart-dialog");
+  var surface = document.querySelector(".thoughts-surface");
+  var stickers = Array.from(document.querySelectorAll(".thoughts-sticker"));
+  var dialog = document.getElementById("thoughts-dialog");
   if (!surface || !dialog) return;
 
-  var content = document.getElementById("ideart-dialog-content");
-  var dialogTitle = document.getElementById("ideart-dialog-title");
-  var dialogDate = document.getElementById("ideart-dialog-date");
-  var closeButton = dialog.querySelector(".ideart-dialog-close");
+  var content = document.getElementById("thoughts-dialog-content");
+  var dialogTitle = document.getElementById("thoughts-dialog-title");
+  var dialogDate = document.getElementById("thoughts-dialog-date");
+  var closeButton = dialog.querySelector(".thoughts-dialog-close");
   var articleCache = new Map();
   var activeRequest = 0;
   var activeSticker = null;
 
   function setHash(key) {
     var hash = "#idea-" + encodeURIComponent(key);
-    if (window.location.hash !== hash) history.pushState({ ideart: key }, "", hash);
+    if (window.location.hash !== hash) history.pushState({ thoughts: key }, "", hash);
   }
 
   function clearHash() {
@@ -109,23 +109,49 @@
   });
   openFromHash();
 
-  if (surface.dataset.development !== "true") return;
-
-  var storageKey = "ideart-layout-v2";
-  var sizeInput = document.getElementById("ideart-size");
-  var rotationInput = document.getElementById("ideart-rotation");
-  var forwardButton = document.getElementById("ideart-forward");
-  var copyButton = document.getElementById("ideart-copy");
-  var resetButton = document.getElementById("ideart-reset");
-  var status = document.getElementById("ideart-status");
-  var selected = null;
-  var maximumZ = stickers.reduce(function (maximum, sticker) {
-    return Math.max(maximum, numberValue(sticker, "--sticker-z"));
-  }, 0);
+  var narrowScreen = window.matchMedia("(max-width: 760px)");
 
   function numberValue(sticker, property) {
     return parseFloat(sticker.style.getPropertyValue(property)) || 0;
   }
+
+  function clampPosition(percent, canvasSize, stickerSize) {
+    return Math.max(0, Math.min(100 - stickerSize / canvasSize * 100, percent));
+  }
+
+  function fitStickers() {
+    if (narrowScreen.matches) return;
+    var width = surface.clientWidth;
+    var height = surface.clientHeight;
+    if (!width || !height) return;
+
+    stickers.forEach(function (sticker) {
+      var x = clampPosition(numberValue(sticker, "--sticker-x"), width, sticker.offsetWidth);
+      var y = clampPosition(numberValue(sticker, "--sticker-y"), height, sticker.offsetHeight);
+      sticker.style.setProperty("--sticker-visible-x", x + "%");
+      sticker.style.setProperty("--sticker-visible-y", y + "%");
+    });
+  }
+
+  fitStickers();
+  var resizeObserver = new ResizeObserver(fitStickers);
+  resizeObserver.observe(surface);
+  stickers.forEach(function (sticker) { resizeObserver.observe(sticker); });
+
+  if (surface.dataset.development !== "true") return;
+
+  var storageKey = "thoughts-layout-v2";
+  var legacyStorageKey = "ideart-layout-v2";
+  var sizeInput = document.getElementById("thoughts-size");
+  var rotationInput = document.getElementById("thoughts-rotation");
+  var forwardButton = document.getElementById("thoughts-forward");
+  var copyButton = document.getElementById("thoughts-copy");
+  var resetButton = document.getElementById("thoughts-reset");
+  var status = document.getElementById("thoughts-status");
+  var selected = null;
+  var maximumZ = stickers.reduce(function (maximum, sticker) {
+    return Math.max(maximum, numberValue(sticker, "--sticker-z"));
+  }, 0);
 
   function round(value) {
     return Math.round(value * 100) / 100;
@@ -159,12 +185,17 @@
   function saveDraft() {
     try {
       localStorage.setItem(storageKey, JSON.stringify(serializeLayout()));
-    } catch (error) {}
+      status.textContent = "Draft saved in this browser.";
+    } catch (error) {
+      status.textContent = "Could not save the draft in this browser. Use Copy layout to keep these changes.";
+    }
   }
 
   function applyDraft() {
     var draft;
-    try { draft = JSON.parse(localStorage.getItem(storageKey)); } catch (error) { return; }
+    try {
+      draft = JSON.parse(localStorage.getItem(storageKey) ?? localStorage.getItem(legacyStorageKey));
+    } catch (error) { return; }
     if (!draft) return;
     stickers.forEach(function (sticker) {
       var placement = draft.stickers && draft.stickers[sticker.dataset.key];
@@ -176,6 +207,7 @@
       sticker.style.setProperty("--sticker-z", placement.z);
       maximumZ = Math.max(maximumZ, placement.z);
     });
+    fitStickers();
     status.textContent = "Restored the draft from this browser.";
   }
 
@@ -183,13 +215,12 @@
     var drag = null;
 
     sticker.addEventListener("pointerdown", function (event) {
-      if (event.button !== 0) return;
+      if (event.button !== 0 || narrowScreen.matches) return;
       selectSticker(sticker);
-      var stickerRect = sticker.getBoundingClientRect();
       drag = {
         id: event.pointerId,
-        offsetX: event.clientX - stickerRect.left,
-        offsetY: event.clientY - stickerRect.top,
+        x: numberValue(sticker, "--sticker-visible-x"),
+        y: numberValue(sticker, "--sticker-visible-y"),
         startX: event.clientX,
         startY: event.clientY,
         moved: false
@@ -203,14 +234,16 @@
       var distance = Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY);
       if (distance < 4 && !drag.moved) return;
       drag.moved = true;
-      var boardRect = surface.getBoundingClientRect();
-      var stickerRect = sticker.getBoundingClientRect();
-      var x = (event.clientX - boardRect.left - drag.offsetX) / boardRect.width * 100;
-      var y = (event.clientY - boardRect.top - drag.offsetY) / boardRect.height * 100;
-      var widthAsPercent = stickerRect.width / boardRect.width * 100;
-      var heightAsPercent = stickerRect.height / boardRect.height * 100;
-      sticker.style.setProperty("--sticker-x", Math.max(0, Math.min(100 - widthAsPercent, x)).toFixed(2) + "%");
-      sticker.style.setProperty("--sticker-y", Math.max(0, Math.min(100 - heightAsPercent, y)).toFixed(2) + "%");
+      var width = surface.clientWidth;
+      var height = surface.clientHeight;
+      var x = drag.x + (event.clientX - drag.startX) / width * 100;
+      var y = drag.y + (event.clientY - drag.startY) / height * 100;
+      var left = clampPosition(x, width, sticker.offsetWidth).toFixed(2) + "%";
+      var top = clampPosition(y, height, sticker.offsetHeight).toFixed(2) + "%";
+      sticker.style.setProperty("--sticker-x", left);
+      sticker.style.setProperty("--sticker-y", top);
+      sticker.style.setProperty("--sticker-visible-x", left);
+      sticker.style.setProperty("--sticker-visible-y", top);
     });
 
     function endDrag(event) {
@@ -218,7 +251,6 @@
       if (drag.moved) {
         sticker.dataset.justDragged = "true";
         saveDraft();
-        status.textContent = "Draft position saved in this browser.";
       }
       drag = null;
     }
@@ -245,20 +277,25 @@
     maximumZ += 1;
     selected.style.setProperty("--sticker-z", maximumZ);
     saveDraft();
-    status.textContent = "Sticker brought to the front.";
   });
 
   copyButton.addEventListener("click", function () {
     var json = JSON.stringify(serializeLayout(), null, 2) + "\n";
     navigator.clipboard.writeText(json).then(function () {
-      status.textContent = "Copied. Replace data/ideart.json with this layout.";
+      status.textContent = "Copied. Replace data/thoughts.json with this layout.";
     }).catch(function () {
       status.textContent = "Clipboard access failed. Try again from localhost.";
     });
   });
 
   resetButton.addEventListener("click", function () {
-    try { localStorage.removeItem(storageKey); } catch (error) {}
+    try {
+      localStorage.removeItem(legacyStorageKey);
+      localStorage.removeItem(storageKey);
+    } catch (error) {
+      status.textContent = "Could not reset the draft in this browser.";
+      return;
+    }
     window.location.reload();
   });
 

@@ -1,29 +1,29 @@
-.ideart-page {
+.thoughts-page {
   height: 100dvh;
   overflow: hidden;
 }
 
-.ideart-layout {
+.thoughts-layout {
   position: relative;
   z-index: 70;
   pointer-events: none;
 }
 
-.ideart-header {
+.thoughts-header {
   pointer-events: auto;
 }
 
-.ideart-surface {
+.thoughts-surface {
   position: fixed;
   inset: 0;
   z-index: 1;
   overflow: hidden;
 }
 
-.ideart-sticker {
+.thoughts-sticker {
   position: absolute;
-  top: var(--sticker-y);
-  left: var(--sticker-x);
+  top: var(--sticker-visible-y, var(--sticker-y));
+  left: var(--sticker-visible-x, var(--sticker-x));
   z-index: var(--sticker-z);
   display: block;
   width: var(--sticker-width);
@@ -42,8 +42,8 @@
   user-select: none;
 }
 
-.ideart-sticker:hover,
-.ideart-sticker:focus-visible {
+.thoughts-sticker:hover,
+.thoughts-sticker:focus-visible {
   z-index: 60;
   color: #29261f;
   text-decoration: none;
@@ -56,28 +56,30 @@
   transform: rotate(var(--sticker-rotation)) translateY(-7px) scale(1.025);
 }
 
-.ideart-sticker:focus-visible {
+.thoughts-sticker:focus-visible {
   outline: 4px solid var(--accent);
   outline-offset: 10px;
   border-radius: 18px;
 }
 
-.ideart-art,
-.ideart-sticker-image {
+.thoughts-art,
+.thoughts-sticker-image {
   display: block;
   width: 100%;
 }
 
-.ideart-art {
+.thoughts-art {
   position: relative;
 }
 
-.ideart-sticker-image {
+.thoughts-sticker-image {
   height: auto;
+  max-height: 100dvh;
+  object-fit: contain;
   pointer-events: none;
 }
 
-.ideart-sticker.is-latest .ideart-art::after {
+.thoughts-sticker.is-latest .thoughts-art::after {
   position: absolute;
   inset: 0;
   content: "";
@@ -86,7 +88,7 @@
   mask: var(--sticker-image) center / contain no-repeat;
 }
 
-.ideart-sticker.is-latest .ideart-art::after {
+.thoughts-sticker.is-latest .thoughts-art::after {
   z-index: 1;
   opacity: 0.82;
   background: repeating-linear-gradient(
@@ -103,15 +105,15 @@
   background-position: 0% 50%;
   filter: saturate(1.35) contrast(1.08);
   mix-blend-mode: screen;
-  animation: ideart-hologram 7s ease-in-out infinite alternate;
+  animation: thoughts-hologram 7s ease-in-out infinite alternate;
 }
 
-@keyframes ideart-hologram {
+@keyframes thoughts-hologram {
   from { background-position: 0% 20%; }
   to { background-position: 100% 80%; }
 }
 
-.ideart-warning {
+.thoughts-warning {
   position: fixed;
   bottom: 18px;
   left: 18px;
@@ -126,19 +128,19 @@
   font-size: 0.8rem;
 }
 
-.ideart-warning strong,
-.ideart-warning span {
+.thoughts-warning strong,
+.thoughts-warning span {
   display: block;
 }
 
-.ideart-warning ul {
+.thoughts-warning ul {
   margin: 7px 0 0;
   padding-left: 20px;
   font-family: var(--mono);
   font-size: 0.72rem;
 }
 
-.ideart-empty {
+.thoughts-empty {
   position: absolute;
   inset: 50% auto auto 50%;
   margin: 0;
@@ -147,7 +149,7 @@
   transform: translate(-50%, -50%) rotate(-2deg);
 }
 
-.ideart-workbench {
+.thoughts-workbench {
   position: fixed;
   right: 18px;
   bottom: 18px;
@@ -163,21 +165,21 @@
   backdrop-filter: blur(14px);
 }
 
-.ideart-workbench-heading {
+.thoughts-workbench-heading {
   display: grid;
   margin-bottom: 10px;
 }
 
-.ideart-workbench-heading strong {
+.thoughts-workbench-heading strong {
   font-size: 0.95rem;
 }
 
-.ideart-workbench-heading span,
-.ideart-workbench p {
+.thoughts-workbench-heading span,
+.thoughts-workbench p {
   color: var(--muted);
 }
 
-.ideart-workbench label {
+.thoughts-workbench label {
   display: grid;
   grid-template-columns: 38px 1fr;
   align-items: center;
@@ -185,18 +187,18 @@
   margin: 5px 0;
 }
 
-.ideart-workbench input {
+.thoughts-workbench input {
   width: 100%;
 }
 
-.ideart-workbench-actions {
+.thoughts-workbench-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   margin-top: 10px;
 }
 
-.ideart-workbench button {
+.thoughts-workbench button {
   padding: 6px 8px;
   border: 1px solid var(--border);
   border-radius: 7px;
@@ -207,31 +209,33 @@
   font-weight: 600;
 }
 
-.ideart-workbench button:hover:not(:disabled) {
+.thoughts-workbench button:hover:not(:disabled) {
   border-color: var(--accent);
   color: var(--accent);
 }
 
-.ideart-workbench button:disabled {
+.thoughts-workbench button:disabled {
   cursor: not-allowed;
   opacity: 0.45;
 }
 
-.ideart-workbench p {
+.thoughts-workbench p {
   margin: 9px 0 0;
   line-height: 1.25;
 }
 
-.ideart-surface[data-development="true"] .ideart-sticker {
-  touch-action: none;
+@media (width > 760px) {
+  .thoughts-surface[data-development="true"] .thoughts-sticker {
+    touch-action: none;
+  }
+
+  .thoughts-surface[data-development="true"] .thoughts-sticker.is-selected {
+    outline: 2px dashed #2769db;
+    outline-offset: 9px;
+  }
 }
 
-.ideart-surface[data-development="true"] .ideart-sticker.is-selected {
-  outline: 2px dashed #2769db;
-  outline-offset: 9px;
-}
-
-.ideart-dialog {
+.thoughts-dialog {
   width: min(760px, calc(100vw - 36px));
   max-height: min(88vh, 920px);
   padding: 0;
@@ -243,36 +247,36 @@
   color: var(--text);
 }
 
-.ideart-dialog::backdrop {
+.thoughts-dialog::backdrop {
   background: rgba(17, 15, 11, 0.72);
   -webkit-backdrop-filter: blur(5px);
   backdrop-filter: blur(5px);
 }
 
-.ideart-dialog-card {
+.thoughts-dialog-card {
   max-height: min(88vh, 920px);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 
-.ideart-dialog-card > header {
+.thoughts-dialog-card > header {
   padding: 38px 54px 6px;
 }
 
-.ideart-dialog-card > header time {
+.thoughts-dialog-card > header time {
   color: var(--muted);
   font-family: var(--mono);
   font-size: 0.75rem;
   text-transform: uppercase;
 }
 
-.ideart-dialog-card > header h2 {
+.thoughts-dialog-card > header h2 {
   margin: 5px 0 0;
   font-size: 2rem;
   font-weight: 800;
 }
 
-.ideart-dialog-close {
+.thoughts-dialog-close {
   position: absolute;
   top: 13px;
   right: 17px;
@@ -289,18 +293,18 @@
   line-height: 1;
 }
 
-.ideart-dialog-close:hover {
+.thoughts-dialog-close:hover {
   background: var(--border);
 }
 
-.ideart-dialog-content {
+.thoughts-dialog-content {
   min-height: 130px;
   padding: 10px 54px 34px;
   background: var(--bg);
   color: var(--text);
 }
 
-.ideart-dialog-content[data-loading="true"] {
+.thoughts-dialog-content[data-loading="true"] {
   display: grid;
   place-items: center;
   color: var(--muted);
@@ -308,21 +312,27 @@
   font-style: italic;
 }
 
-html:has(.ideart-dialog[open]) {
+html:has(.thoughts-dialog[open]) {
   overflow: hidden;
 }
 
 @media (max-width: 760px) {
-  .ideart-surface {
+  .thoughts-workbench {
+    display: none;
+  }
+
+  .thoughts-surface {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: repeat(var(--mobile-rows), minmax(0, 1fr));
+    grid-auto-rows: min(45vw, 45dvh);
+    align-content: start;
     gap: 18px 12px;
     box-sizing: border-box;
+    overflow-y: auto;
     padding: 145px 22px 34px;
   }
 
-  .ideart-sticker {
+  .thoughts-sticker {
     position: relative;
     top: auto;
     left: auto;
@@ -332,7 +342,7 @@ html:has(.ideart-dialog[open]) {
     height: 100%;
   }
 
-  .ideart-art {
+  .thoughts-art {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -340,7 +350,7 @@ html:has(.ideart-dialog[open]) {
     height: 78%;
   }
 
-  .ideart-sticker-image {
+  .thoughts-sticker-image {
     width: auto;
     max-width: 100%;
     height: auto;
@@ -348,37 +358,32 @@ html:has(.ideart-dialog[open]) {
     object-fit: contain;
   }
 
-  .ideart-sticker:last-of-type:nth-of-type(odd) {
+  .thoughts-sticker:last-of-type:nth-of-type(odd) {
     grid-column: 1 / -1;
     justify-self: center;
     width: 50%;
   }
 
-  .ideart-dialog-card > header,
-  .ideart-dialog-content {
+  .thoughts-dialog-card > header,
+  .thoughts-dialog-content {
     padding-right: 24px;
     padding-left: 24px;
   }
 
-  .ideart-dialog-content {
+  .thoughts-dialog-content {
     font-size: 17px;
   }
 }
 
 @media (max-width: 430px) {
-  .ideart-surface {
+  .thoughts-surface {
     padding: 125px 14px 24px;
-  }
-
-  .ideart-workbench {
-    right: 10px;
-    bottom: 10px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ideart-sticker,
-  .ideart-sticker.is-latest .ideart-art::after {
+  .thoughts-sticker,
+  .thoughts-sticker.is-latest .thoughts-art::after {
     animation: none;
     transition: none;
   }

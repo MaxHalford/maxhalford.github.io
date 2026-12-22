@@ -6,24 +6,24 @@
 {{- $ideas := slice -}}
 {{- $missingImages := slice -}}
 {{- range $pages -}}
-  {{- $image := .Params.ideart.image | default "" -}}
+  {{- $image := .Params.thoughts.image | default "" -}}
   {{- if $image -}}
     {{- $ideas = $ideas | append . -}}
   {{- else -}}
     {{- $missingImages = $missingImages | append . -}}
     {{- if hugo.IsDevelopment -}}
-      {{- warnf "Ideart: %q (%s) has no ideart.image and will not appear on the wall" .Title .File.Path -}}
+      {{- warnf "Thoughts post %q (%s) needs a thoughts.image to appear on the wall" .Title .File.Path -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}
 
-{{- $layout := hugo.Data.ideart | default dict -}}
+{{- $layout := hugo.Data.thoughts | default dict -}}
 {{- $placements := index $layout "stickers" | default dict -}}
-<body class="ideart-page">
-  <main class="posts ideart-layout">
+<body class="thoughts-page">
+  <main class="posts thoughts-layout">
     <div class="row center-xs" style="text-align: left;">
       <div class="col-xs-12 col-sm-10 col-md-7 col-lg-5">
-        <div class="header ideart-header">
+        <div class="header thoughts-header">
           {{ partial "header.html" . }}
         </div>
         <h1 class="visually-hidden">{{ .Title }}</h1>
@@ -32,22 +32,22 @@
   </main>
 
   {{ if and hugo.IsDevelopment (gt (len $missingImages) 0) }}
-  <aside class="ideart-warning" role="status">
+  <aside class="thoughts-warning" role="status">
     <strong>{{ len $missingImages }} {{ cond (eq (len $missingImages) 1) "post is" "posts are" }} hidden from the wall</strong>
-    <span>Add <code>ideart.image</code> to:</span>
+    <span>Set <code>thoughts.image</code> in these files.</span>
     <ul>
       {{ range $missingImages }}<li>{{ .File.Path }}</li>{{ end }}
     </ul>
   </aside>
   {{ end }}
 
-  {{- $mobileRows := div (add (len $ideas) 1) 2 -}}
-  {{- if lt $mobileRows 1 }}{{ $mobileRows = 1 }}{{ end -}}
+  {{- $lastRow := div (sub (len $ideas) 1) 3 -}}
+  {{- $rowSpacing := 31.0 -}}
+  {{- if gt $lastRow 2 }}{{ $rowSpacing = div 66.0 $lastRow }}{{ end -}}
   <section
-    class="ideart-surface"
-    aria-label="Idea scrapbook"
+    class="thoughts-surface"
+    aria-label="Thoughts scrapbook"
     data-development="{{ hugo.IsDevelopment }}"
-    style="--mobile-rows: {{ $mobileRows }};"
   >
 
         {{ range $index, $page := $ideas }}
@@ -55,29 +55,32 @@
           {{- $placement := index $placements $key | default dict -}}
           {{- $column := mod $index 3 -}}
           {{- $row := div $index 3 -}}
-          {{- $x := index $placement "x" | default (add 7 (mul $column 30)) -}}
-          {{- $y := index $placement "y" | default (add 8 (mul $row 31)) -}}
-          {{- $width := index $placement "width" | default 29 -}}
-          {{- $rotation := index $placement "rotate" | default (sub (mul $column 5) 5) -}}
-          {{- $z := index $placement "z" | default (add $index 1) -}}
-          {{- $image := $page.Params.ideart.image -}}
-          {{- $alt := $page.Params.ideart.alt | default (printf "Sticker artwork for %s" $page.Title) -}}
+          {{- $defaults := dict
+            "x" (add 7 (mul $column 30))
+            "y" (add 8 (mul $row $rowSpacing))
+            "width" 29
+            "rotate" (sub (mul $column 5) 5)
+            "z" (add $index 1)
+          -}}
+          {{- $position := merge $defaults $placement -}}
+          {{- $image := $page.Params.thoughts.image -}}
+          {{- $alt := $page.Params.thoughts.alt | default (printf "Sticker artwork for %s" $page.Title) -}}
           <a
-            class="ideart-sticker{{ if eq $index 0 }} is-latest{{ end }}{{ if not $placement }} is-unplaced{{ end }}"
+            class="thoughts-sticker{{ if eq $index 0 }} is-latest{{ end }}{{ if not $placement }} is-unplaced{{ end }}"
             href="{{ $page.RelPermalink }}"
             data-key="{{ $key }}"
             data-title="{{ $page.Title }}"
             data-date="{{ $page.Date.Format "2 January 2006" }}"
             aria-label="Read {{ $page.Title }}"
-            style="--sticker-x: {{ $x }}%; --sticker-y: {{ $y }}%; --sticker-width: {{ $width }}%; --sticker-rotation: {{ $rotation }}deg; --sticker-z: {{ $z }}; --sticker-image: url('{{ $image | relURL }}');"
+            style="--sticker-x: {{ $position.x }}%; --sticker-y: {{ $position.y }}%; --sticker-width: {{ $position.width }}%; --sticker-rotation: {{ $position.rotate }}deg; --sticker-z: {{ $position.z }}; --sticker-image: url('{{ $image | relURL }}');"
           >
-            <span class="ideart-art">
+            <span class="thoughts-art">
               <img
-                class="ideart-sticker-image"
+                class="thoughts-sticker-image"
                 src="{{ $image | relURL }}"
                 alt="{{ $alt }}"
-                {{ with $page.Params.ideart.width }}width="{{ . }}"{{ end }}
-                {{ with $page.Params.ideart.height }}height="{{ . }}"{{ end }}
+                {{ with $page.Params.thoughts.width }}width="{{ . }}"{{ end }}
+                {{ with $page.Params.thoughts.height }}height="{{ . }}"{{ end }}
                 {{ if eq $index 0 }}fetchpriority="high"{{ else }}loading="lazy"{{ end }}
                 draggable="false"
               >
@@ -86,45 +89,45 @@
         {{ end }}
 
         {{ if not $ideas }}
-        <p class="ideart-empty">The wall is waiting for its first sticker.</p>
+        <p class="thoughts-empty">The wall is waiting for its first sticker.</p>
         {{ end }}
   </section>
 
   {{ if hugo.IsDevelopment }}
-  <aside class="ideart-workbench" aria-label="Ideart layout tools">
-    <div class="ideart-workbench-heading">
+  <aside class="thoughts-workbench" aria-label="Thoughts layout tools">
+    <div class="thoughts-workbench-heading">
       <strong>Layout mode</strong>
-      <span>Drag a sticker anywhere on the page</span>
+      <span>Drag a sticker to edit the desktop layout.</span>
     </div>
     <label>
       Size
-      <input id="ideart-size" type="range" min="10" max="42" step="0.5" disabled>
+      <input id="thoughts-size" type="range" min="10" max="42" step="0.5" disabled>
     </label>
     <label>
       Tilt
-      <input id="ideart-rotation" type="range" min="-18" max="18" step="0.5" disabled>
+      <input id="thoughts-rotation" type="range" min="-18" max="18" step="0.5" disabled>
     </label>
-    <div class="ideart-workbench-actions">
-      <button id="ideart-forward" type="button" disabled>Bring forward</button>
-      <button id="ideart-copy" type="button">Copy layout</button>
-      <button id="ideart-reset" type="button">Reset draft</button>
+    <div class="thoughts-workbench-actions">
+      <button id="thoughts-forward" type="button" disabled>Bring forward</button>
+      <button id="thoughts-copy" type="button">Copy layout</button>
+      <button id="thoughts-reset" type="button">Reset draft</button>
     </div>
-    <p id="ideart-status" aria-live="polite">Draft changes stay in this browser.</p>
+    <p id="thoughts-status" aria-live="polite">Draft changes stay in this browser.</p>
   </aside>
   {{ end }}
 
-  <dialog class="ideart-dialog" id="ideart-dialog" aria-labelledby="ideart-dialog-title">
-    <div class="ideart-dialog-card">
-      <button class="ideart-dialog-close" type="button" aria-label="Close idea">&times;</button>
+  <dialog class="thoughts-dialog" id="thoughts-dialog" aria-labelledby="thoughts-dialog-title">
+    <div class="thoughts-dialog-card">
+      <button class="thoughts-dialog-close" type="button" aria-label="Close thought">&times;</button>
       <header>
-        <time id="ideart-dialog-date"></time>
-        <h2 id="ideart-dialog-title"></h2>
+        <time id="thoughts-dialog-date"></time>
+        <h2 id="thoughts-dialog-title"></h2>
       </header>
-      <article class="ideart-dialog-content markdown-body" id="ideart-dialog-content"></article>
+      <article class="thoughts-dialog-content markdown-body" id="thoughts-dialog-content"></article>
     </div>
   </dialog>
 
   {{ partial "scripts.html" . }}
-  <script src="{{ "js/ideart.js" | relURL }}?v={{ now.Unix }}"></script>
+  <script src="{{ "js/thoughts.js" | relURL }}?v={{ now.Unix }}"></script>
 </body>
 </html>
