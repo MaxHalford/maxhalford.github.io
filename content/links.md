@@ -275,6 +275,7 @@ toc: true
 - [Depuis 1958](https://depuis1958.fr/) -- [538](https://fivethirtyeight.com/methodology/how-our-pollster-ratings-work/) for French presidential elections
 - [neolabs.fyi](https://neolabs.fyi)
 - [Google Cloud Platform Pricing](https://gcloud-compute.com/)
+- [Which databases are people actually using? - Brandur Leach](https://db-rankings.brandur.org/#methodology)
 
 ## Sustainability
 
@@ -343,6 +344,7 @@ toc: true
 - [Thinflation](https://mitxela.com/rants/thinflation)
 - [They're Made out of Meat](https://www.eastoftheweb.com/short-stories/UBooks/TheyMade.shtml)
 - [Computational Public Space - Bret Victor](https://www.youtube.com/watch?v=7wa3nm0qcfM)
+- [A handmade web](https://luckysoap.com/statements/handmadeweb.html)
 
 ## SQL
 
@@ -420,6 +422,7 @@ toc: true
 - [On Rendering the Sky, Sunsets, and Planets](https://blog.maximeheckel.com/posts/on-rendering-the-sky-sunsets-and-planets/)
 - [Hail Mary star map](https://valhovey.github.io/gaia-mary/)
 - [screen.toys](https://screen.toys/)
+- [Floating-Point Printing and Parsing Can Be Simple And Fast](https://research.swtch.com/fp)
 
 ## Eye candy
 
@@ -556,6 +559,7 @@ toc: true
 - [Middle Earth Interactive Map](https://middle-earth-interactive-map.web.app/)
 - [cookingforengineers.com lasagna recipe](https://www.cookingforengineers.com/recipe/36/Meat-Lasagna)
 - [Cut up your books](https://attainablefelicity.mattkirkland.com/20260915/cut-up-your-books.html)
+- [The dullest blog in the world](https://dullestblog.com/)
 - <a href="https://xn--sr8hvo.ws/previous">⬅️</a>
 <a href="https://xn--sr8hvo.ws">IndieWeb Webring</a> 🕸💍
 <a href="https://xn--sr8hvo.ws/next">➡️</a>
