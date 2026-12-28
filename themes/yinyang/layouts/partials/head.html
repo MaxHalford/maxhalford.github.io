@@ -120,6 +120,14 @@
   {{- if eq .Layout "freelance" }}
     {{- $styles = $styles | append "css/freelance.css" -}}
   {{- end }}
+  {{- if eq .Params.toc "sidebar" }}
+    {{- $styles = $styles | append "css/links.css" -}}
+    {{- $script := "js/links.js" | relURL -}}
+    {{- if not hugo.IsDevelopment -}}
+      {{- $script = (resources.Get "js/links.js" | minify | fingerprint).RelPermalink -}}
+    {{- end }}
+  <script src="{{ $script }}" defer></script>
+  {{- end }}
   {{- range $styles }}
     {{- if hugo.IsDevelopment }}
   <link rel="stylesheet" href="{{ . | relURL }}">
