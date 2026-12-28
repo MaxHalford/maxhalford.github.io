@@ -34,8 +34,17 @@
         </header>
         {{ end }}
 
+        {{ $sidebarTOC := eq .Params.toc "sidebar" }}
+        {{ if $sidebarTOC }}
+        <div class="links-layout">
+          <aside id="toc" class="links-sidebar" aria-label="Link sections">
+            <div class="links-sidebar-inner">
+              {{ .TableOfContents }}
+            </div>
+          </aside>
+        {{ end }}
         <div class="post-content markdown-body">
-          {{ if .Params.toc }}
+          {{ if and .Params.toc (not $sidebarTOC) }}
           <h2 id="toc">Table of contents</h2>
           {{ .TableOfContents }}
           {{ end }}
@@ -45,6 +54,9 @@
             {{ .Content }}
           {{ end }}
         </div>
+        {{ if $sidebarTOC }}
+        </div>
+        {{ end }}
 
         {{ if and (not hugo.IsDevelopment) (in site.Params.mainSections .Type) }}
           <div id="post-comments"></div>

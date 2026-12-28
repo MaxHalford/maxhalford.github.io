@@ -2,7 +2,7 @@
 layout: default
 title: Links
 hideTitle: true
-toc: true
+toc: sidebar
 ---
 
 ## Smart people
