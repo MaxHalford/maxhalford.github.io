@@ -8,21 +8,33 @@
   let active;
   let frame;
   let requestedHash = location.hash;
-  let wasAtEnd = false;
+  let anchorLanded = false;
 
   function updateSection() {
     frame = null;
-    const readingLine = parseFloat(getComputedStyle(sections[0].heading).scrollMarginTop) + 1;
-    const atEnd = page.scrollHeight - page.clientHeight - page.scrollTop <= 1;
-    if (wasAtEnd && !atEnd) requestedHash = "";
-    wasAtEnd = atEnd;
+    const anchorLine = parseFloat(getComputedStyle(sections[0].heading).scrollMarginTop) + 1;
+    const remaining = page.scrollHeight - page.clientHeight - page.scrollTop;
+    const atEnd = remaining <= 1;
+    const last = sections.at(-1);
 
-    let section = sections.findLast(({ heading }) => heading.getBoundingClientRect().top <= readingLine);
-    if (atEnd) {
+    // Move the reading line toward the last heading over the final quarter-screen of scrolling.
+    const lastTopAtEnd = last.heading.getBoundingClientRect().top - remaining;
+    const endProgress = Math.max(0, 1 - remaining / (page.clientHeight / 4));
+    const readingLine = anchorLine + Math.max(0, lastTopAtEnd - anchorLine + 1) * endProgress;
+    let section = atEnd ? last : sections.findLast(({ heading }) =>
+      heading.getBoundingClientRect().top <= readingLine
+    );
+
+    const requested = sections.find(({ link }) => link.hash === requestedHash);
+    if (requested) {
       // Short sections near the end can share the same anchor scroll position.
-      section = sections.find(({ link, heading }) =>
-        link.hash === requestedHash && heading.getBoundingClientRect().top >= readingLine - 2
-      ) ?? sections.at(-1);
+      const top = requested.heading.getBoundingClientRect().top;
+      if (Math.abs(top - anchorLine) <= 2 || (atEnd && top >= anchorLine - 2)) {
+        section = requested;
+        anchorLanded = true;
+      } else if (anchorLanded) {
+        requestedHash = "";
+      }
     }
 
     const link = (section ?? sections[0]).link;
@@ -46,6 +58,7 @@
 
   function followHash() {
     requestedHash = location.hash;
+    anchorLanded = false;
     scheduleUpdate();
   }
 

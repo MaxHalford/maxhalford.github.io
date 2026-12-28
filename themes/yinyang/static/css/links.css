@@ -84,7 +84,8 @@
   }
 
   .links-sidebar nav {
-    max-height: calc(100dvh - 6rem);
+    /* Leave room for the header at the top and the footer at the bottom. */
+    max-height: max(8rem, calc(100dvh - 12rem));
     overflow: auto;
   }
 
