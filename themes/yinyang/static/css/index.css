@@ -445,10 +445,16 @@ html[data-theme-setting="dark"] .theme-toggle .icon-dark {
   display: block;
 }
 
+.post-index-date,
+.posts-line-date,
+.posts-date time {
+  font-family: ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
 .posts-line-date {
   color: var(--muted);
   font-size: 1rem;
-  font-family: var(--mono);
   white-space: nowrap;
   display: flex;
   align-items: center;
@@ -508,9 +514,7 @@ a.posts-line-tag:hover {
 
 .post-index-date {
   color: var(--muted);
-  font-family: ui-monospace, monospace;
   font-size: 0.9rem;
-  font-variant-numeric: tabular-nums;
 }
 
 .post-index-repeated-year {
