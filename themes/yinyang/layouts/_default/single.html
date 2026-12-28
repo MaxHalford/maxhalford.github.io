@@ -37,9 +37,8 @@
         {{ $sidebarTOC := eq .Params.toc "sidebar" }}
         {{ if $sidebarTOC }}
         <div class="links-layout">
-          <aside class="links-sidebar" aria-labelledby="toc">
+          <aside id="toc" class="links-sidebar" aria-label="Link sections">
             <div class="links-sidebar-inner">
-              <div id="toc">On this page</div>
               {{ .TableOfContents }}
             </div>
           </aside>
