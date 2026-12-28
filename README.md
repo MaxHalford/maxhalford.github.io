@@ -6,6 +6,10 @@ To make changes you first have to [install Hugo](https://gohugo.io/getting-start
 
 To publish the changes just push to the `dev` branch, Travis will take care of compiling the website and pushing it to the `master` branch.
 
+## Blog images
+
+Put JPEG, PNG, or WebP originals in `static/img/blog/<post>/` and reference them in Markdown or HTML with `/img/blog/<post>/<filename>`. Hugo generates smaller WebP variants during the regular build. The browser chooses a size for the page, and image zoom uses the original URL.
+
 ## Thoughts
 
 Add a post under `content/blog/thoughts/` and set its sticker image in the front matter.

@@ -1,0 +1,19 @@
+{{- $display := eq .Type "block" -}}
+{{- $rendered := "" -}}
+{{- /* MathJax still handles AMS numbering and syntax KaTeX cannot render. */ -}}
+{{- if not (findRE `\\begin\{(?:align|equation|gather|multline)\}|\\(?:label|ref|eqref)\b` .Inner) -}}
+  {{- $math := try (transform.ToMath .Inner (dict "displayMode" $display)) -}}
+  {{- if not $math.Err -}}
+    {{- $rendered = $math.Value -}}
+  {{- end -}}
+{{- end -}}
+{{- if $rendered -}}
+  {{- $rendered -}}
+{{- else -}}
+  {{- .Page.Store.Set "needsMathJax" true -}}
+  {{- if $display -}}
+    \[{{ .Inner }}\]
+  {{- else -}}
+    \({{ .Inner }}\)
+  {{- end -}}
+{{- end -}}

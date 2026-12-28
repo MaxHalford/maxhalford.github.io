@@ -31,6 +31,27 @@ pygmentsUseClasses = true
 [markup.goldmark.renderer]
   unsafe = true
 
+[markup.goldmark.extensions.passthrough]
+  enable = true
+
+  [markup.goldmark.extensions.passthrough.delimiters]
+    block = [['$$', '$$'], ['\[', '\]']]
+    inline = [['$$', '$$'], ['\(', '\)']]
+
+[module]
+  [[module.mounts]]
+    source = "assets"
+    target = "assets"
+  [[module.mounts]]
+    source = "static/img"
+    target = "assets/img"
+  [[module.mounts]]
+    source = "themes/yinyang/static/css"
+    target = "assets/css"
+  [[module.mounts]]
+    source = "themes/yinyang/static/js"
+    target = "assets/js"
+
 [sitemap]
   changefreq = "monthly"
   filename = "sitemap.xml"

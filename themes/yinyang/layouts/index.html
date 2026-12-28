@@ -26,11 +26,7 @@
             <time class="post-index-date" datetime="{{ .Date.Format "2006-01-02" }}">
               <span class="visually-hidden">{{ .Date.Format "2 January 2006" }}</span>
               <span class="post-index-date-parts" aria-hidden="true">
-                <span class="post-index-year">{{ if ne $year $previousYear }}{{ $year }}{{ end }}</span>
-                <span>{{ if ne $year $previousYear }}-{{ end }}</span>
-                <span>{{ .Date.Format "01" }}</span>
-                <span>-</span>
-                <span>{{ .Date.Format "02" }}</span>
+                <span{{ if eq $year $previousYear }} class="post-index-repeated-year"{{ end }}>{{ $year }}-</span>{{ .Date.Format "01-02" }}
               </span>
             </time>
 

@@ -237,7 +237,7 @@
 
 .thoughts-dialog {
   width: min(760px, calc(100vw - 36px));
-  max-height: min(88vh, 920px);
+  max-height: min(88dvh, 920px);
   padding: 0;
   overflow: hidden;
   border: 0;
@@ -254,20 +254,13 @@
 }
 
 .thoughts-dialog-card {
-  max-height: min(88vh, 920px);
+  max-height: min(88dvh, 920px);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 
 .thoughts-dialog-card > header {
   padding: 38px 54px 6px;
-}
-
-.thoughts-dialog-card > header time {
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  text-transform: uppercase;
 }
 
 .thoughts-dialog-card > header h2 {

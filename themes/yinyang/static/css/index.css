@@ -508,14 +508,13 @@ a.posts-line-tag:hover {
 
 .post-index-date {
   color: var(--muted);
-  font-family: var(--mono);
+  font-family: ui-monospace, monospace;
   font-size: 0.9rem;
   font-variant-numeric: tabular-nums;
 }
 
-.post-index-date-parts {
-  display: grid;
-  grid-template-columns: 4ch 1ch 2ch 1ch 2ch;
+.post-index-repeated-year {
+  visibility: hidden;
 }
 
 .post-index-title {
@@ -565,6 +564,10 @@ a.posts-line-tag:hover {
   margin-bottom: 1.5em;
   box-shadow: 0 4px 4px 0 rgba(0, 0, 0, 0.1), 0 3px 10px 0 rgba(0, 0, 0, 0.12);
   text-align: center;
+}
+
+img[data-responsive-image] {
+  height: auto;
 }
 
 .related-content {
@@ -1115,6 +1118,9 @@ html[data-theme="dark"] .chroma .w {
     margin-top: 0;
     font-size: 0.8rem;
     line-height: 1;
+  }
+  .post-index-repeated-year {
+    visibility: visible;
   }
   .post-index-title {
     grid-column: 1 / -1;
