@@ -133,6 +133,10 @@
   </dialog>
 
   {{ partial "scripts.html" . }}
+  {{ if hugo.IsDevelopment }}
+  <script src="{{ "js/thoughts.js" | relURL }}" defer></script>
+  {{ else }}
   <script src="{{ (resources.Get "js/thoughts.js" | minify | fingerprint).RelPermalink }}" defer></script>
+  {{ end }}
 </body>
 </html>

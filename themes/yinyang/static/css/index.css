@@ -556,6 +556,10 @@ a.posts-line-tag:hover {
   hyphens: none;
 }
 
+.markdown-body .math-display {
+  margin-block: 1em;
+}
+
 .post-content img {
   display: block;
   margin-left: auto;

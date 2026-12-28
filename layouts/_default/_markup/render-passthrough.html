@@ -8,7 +8,11 @@
   {{- end -}}
 {{- end -}}
 {{- if $rendered -}}
-  {{- $rendered -}}
+  {{- if $display -}}
+    <div class="math-display">{{ $rendered }}</div>
+  {{- else -}}
+    {{- $rendered -}}
+  {{- end -}}
 {{- else -}}
   {{- .Page.Store.Set "needsMathJax" true -}}
   {{- if $display -}}

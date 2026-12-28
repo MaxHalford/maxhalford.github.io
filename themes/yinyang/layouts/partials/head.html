@@ -121,7 +121,11 @@
     {{- $styles = $styles | append "css/freelance.css" -}}
   {{- end }}
   {{- range $styles }}
+    {{- if hugo.IsDevelopment }}
+  <link rel="stylesheet" href="{{ . | relURL }}">
+    {{- else }}
   <link rel="stylesheet" href="{{ (resources.Get . | minify | fingerprint).RelPermalink }}">
+    {{- end }}
   {{- end }}
   {{- if or (eq .Params.math true) (.Store.Get "needsMathJax") }}
   <!-- MathJax -->
