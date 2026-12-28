@@ -12,7 +12,6 @@
   top: 0;
   z-index: 1;
   background: var(--bg);
-  border-bottom: 1px solid var(--border);
   margin-bottom: 0.75rem;
   scroll-margin-top: 1rem;
 }
@@ -59,7 +58,6 @@
 
 .links-sidebar a[aria-current="location"] {
   background: var(--card-hover);
-  box-shadow: inset 0 -2px var(--accent);
   color: var(--accent);
 }
 
@@ -73,7 +71,6 @@
     inset-block: 0;
     left: calc(100% + 1.5rem);
     width: 11rem;
-    border-bottom: 0;
     margin-bottom: 0;
   }
 
@@ -97,9 +94,5 @@
   .links-sidebar a {
     padding: 0.25rem 0.625rem;
     white-space: normal;
-  }
-
-  .links-sidebar a[aria-current="location"] {
-    box-shadow: none;
   }
 }
