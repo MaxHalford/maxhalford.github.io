@@ -63,24 +63,30 @@
             "z" (add $index 1)
           -}}
           {{- $position := merge $defaults $placement -}}
-          {{- $image := $page.Params.thoughts.image -}}
+          {{- $image := $page.Params.thoughts.image | relURL -}}
+          {{- $width := $page.Params.thoughts.width -}}
+          {{- $height := $page.Params.thoughts.height -}}
+          {{- with partial "images/variants.html" (dict "src" $page.Params.thoughts.image "widths" (slice 640) "compression" "lossy") -}}
+            {{- $image = .src -}}
+            {{- $width = $width | default .width -}}
+            {{- $height = $height | default .height -}}
+          {{- end -}}
           {{- $alt := $page.Params.thoughts.alt | default (printf "Sticker artwork for %s" $page.Title) -}}
           <a
             class="thoughts-sticker{{ if eq $index 0 }} is-latest{{ end }}{{ if not $placement }} is-unplaced{{ end }}"
             href="{{ $page.RelPermalink }}"
             data-key="{{ $key }}"
             data-title="{{ $page.Title }}"
-            data-date="{{ $page.Date.Format "2 January 2006" }}"
             aria-label="Read {{ $page.Title }}"
-            style="--sticker-x: {{ $position.x }}%; --sticker-y: {{ $position.y }}%; --sticker-width: {{ $position.width }}%; --sticker-rotation: {{ $position.rotate }}deg; --sticker-z: {{ $position.z }}; --sticker-image: url('{{ $image | relURL }}');"
+            style="--sticker-x: {{ $position.x }}%; --sticker-y: {{ $position.y }}%; --sticker-width: {{ $position.width }}%; --sticker-rotation: {{ $position.rotate }}deg; --sticker-z: {{ $position.z }}; --sticker-image: url('{{ $image }}');"
           >
             <span class="thoughts-art">
               <img
                 class="thoughts-sticker-image"
-                src="{{ $image | relURL }}"
+                src="{{ $image }}"
                 alt="{{ $alt }}"
-                {{ with $page.Params.thoughts.width }}width="{{ . }}"{{ end }}
-                {{ with $page.Params.thoughts.height }}height="{{ . }}"{{ end }}
+                {{ with $width }}width="{{ . }}"{{ end }}
+                {{ with $height }}height="{{ . }}"{{ end }}
                 {{ if eq $index 0 }}fetchpriority="high"{{ else }}loading="lazy"{{ end }}
                 draggable="false"
               >
@@ -120,7 +126,6 @@
     <div class="thoughts-dialog-card">
       <button class="thoughts-dialog-close" type="button" aria-label="Close thought">&times;</button>
       <header>
-        <time id="thoughts-dialog-date"></time>
         <h2 id="thoughts-dialog-title"></h2>
       </header>
       <article class="thoughts-dialog-content markdown-body" id="thoughts-dialog-content"></article>
@@ -128,6 +133,10 @@
   </dialog>
 
   {{ partial "scripts.html" . }}
-  <script src="{{ "js/thoughts.js" | relURL }}?v={{ now.Unix }}"></script>
+  {{ if hugo.IsDevelopment }}
+  <script src="{{ "js/thoughts.js" | relURL }}" defer></script>
+  {{ else }}
+  <script src="{{ (resources.Get "js/thoughts.js" | minify | fingerprint).RelPermalink }}" defer></script>
+  {{ end }}
 </body>
 </html>

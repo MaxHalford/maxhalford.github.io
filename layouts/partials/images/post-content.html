@@ -1,0 +1,61 @@
+{{- /* Process the rendered post so Markdown and raw HTML use the same path. */ -}}
+{{- $html := string . -}}
+{{- $imageTag := `<img\s(?:[^<>"']|"[^"]*"|'[^']*')*>` -}}
+{{- $patterns := slice `<!--.*?-->` -}}
+{{- range slice "picture" "script" "style" "textarea" "template" -}}
+  {{- $patterns = $patterns | append (printf `<%s\b[^>]*>.*?</%s\s*>` . .) -}}
+{{- end -}}
+{{- $patterns = $patterns | append $imageTag -}}
+{{- $pattern := printf "(?is)%s" (delimit $patterns "|") -}}
+{{- $attribute := `([^\s"'<>/=]+)(?:\s*=\s*("[^"]*"|'[^']*'|[^\s"'=<>]+))?` -}}
+{{- $sizes := "(min-width: 75em) 42vw, (min-width: 64em) 58vw, (min-width: 48em) 83vw, calc(100vw - 40px)" -}}
+{{- $parts := slice -}}
+{{- $firstImage := true -}}
+{{- range findRE $pattern $html -}}
+  {{- $tag := . -}}
+  {{- $split := split $html $tag -}}
+  {{- $html = delimit (after 1 $split) $tag -}}
+  {{- $parts = $parts | append (index $split 0) -}}
+  {{- if findRE (printf "(?is)^%s$" $imageTag) $tag -}}
+    {{- $attrs := findRESubmatch $attribute (substr $tag 4) -}}
+    {{- $names := slice -}}
+    {{- $src := "" -}}
+    {{- range $attrs -}}
+      {{- $name := lower (index . 1) -}}
+      {{- $names = $names | append $name -}}
+      {{- if eq $name "src" -}}
+        {{- $src = index . 2 | strings.TrimPrefix `"` | strings.TrimSuffix `"` | strings.TrimPrefix "'" | strings.TrimSuffix "'" | htmlUnescape -}}
+      {{- end -}}
+    {{- end -}}
+    {{- if not (or (in $names "srcset") (in $names "data-zoom-src")) -}}
+      {{- with partial "images/variants.html" (dict "src" $src "widths" (slice 480 800 1200 1600)) -}}
+        {{- $fields := slice (printf `src="%s" srcset="%s"` (htmlEscape .src) (htmlEscape .srcset)) -}}
+        {{- $fields = $fields | append (printf `data-zoom-src="%s"` (htmlEscape $src)) -}}
+        {{- if not (in $names "sizes") -}}
+          {{- $fields = $fields | append (printf `sizes="%s"` $sizes) -}}
+        {{- end -}}
+        {{- if not (or (in $names "width") (in $names "height")) -}}
+          {{- $fields = $fields | append (printf `width="%d" height="%d" data-responsive-image` .width .height) -}}
+        {{- end -}}
+        {{- if not (in $names "decoding") -}}
+          {{- $fields = $fields | append `decoding="async"` -}}
+        {{- end -}}
+        {{- if and (not $firstImage) (not (or (in $names "loading") (in $names "fetchpriority"))) -}}
+          {{- $fields = $fields | append `loading="lazy"` -}}
+        {{- end -}}
+        {{- range $attrs -}}
+          {{- if ne (lower (index . 1)) "src" -}}
+            {{- $fields = $fields | append (index . 0) -}}
+          {{- end -}}
+        {{- end -}}
+        {{- $tag = printf "<img %s>" (delimit $fields " ") -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $firstImage = false -}}
+  {{- else if hasPrefix (lower $tag) "<picture" -}}
+    {{- $firstImage = false -}}
+  {{- end -}}
+  {{- $parts = $parts | append $tag -}}
+{{- end -}}
+{{- $parts = $parts | append $html -}}
+{{- delimit $parts "" | safeHTML -}}

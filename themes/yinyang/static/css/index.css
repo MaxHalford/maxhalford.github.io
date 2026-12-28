@@ -431,9 +431,9 @@ html[data-theme-setting="dark"] .theme-toggle .icon-dark {
 .posts-line-subtitle {
   margin-top: 0;
   display: flex;
-  flex-direction: row;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 4px 12px;
 }
 
 .posts-line-icon {
@@ -445,32 +445,34 @@ html[data-theme-setting="dark"] .theme-toggle .icon-dark {
   display: block;
 }
 
-.posts-line-date {
+.post-index-date,
+.posts-line-date,
+.posts-date time,
+.posts-line-tag {
+  font-family: ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.posts-line-date,
+.posts-line-tag {
   color: var(--muted);
-  font-size: 1rem;
-  font-family: var(--mono);
+  font-size: 0.875rem;
+}
+
+.posts-line-date {
   white-space: nowrap;
   display: flex;
   align-items: center;
 }
 
 .posts-line-tag {
-  color: var(--muted);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 2px 7px;
-  font-size: 0.75rem;
-  line-height: 1.3;
-  white-space: nowrap;
-  font-family: var(--mono);
-  text-decoration: none;
+  overflow-wrap: anywhere;
 }
 
-a.posts-line-tag:hover {
+.posts-line-tag:is(:hover, :focus-visible) {
   color: var(--text);
-  border-color: var(--text);
-  background-color: var(--card-hover);
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 /* Compact home-page index. Every post stays on a single line. */
@@ -508,14 +510,11 @@ a.posts-line-tag:hover {
 
 .post-index-date {
   color: var(--muted);
-  font-family: var(--mono);
   font-size: 0.9rem;
-  font-variant-numeric: tabular-nums;
 }
 
-.post-index-date-parts {
-  display: grid;
-  grid-template-columns: 4ch 1ch 2ch 1ch 2ch;
+.post-index-repeated-year {
+  visibility: hidden;
 }
 
 .post-index-title {
@@ -537,8 +536,9 @@ a.posts-line-tag:hover {
 
 .post-desc-items {
   display: flex;
-  flex-direction: row;
-  gap: 14px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
 }
 
 .post-author {
@@ -557,6 +557,10 @@ a.posts-line-tag:hover {
   hyphens: none;
 }
 
+.markdown-body .math-display {
+  margin-block: 1em;
+}
+
 .post-content img {
   display: block;
   margin-left: auto;
@@ -565,6 +569,10 @@ a.posts-line-tag:hover {
   margin-bottom: 1.5em;
   box-shadow: 0 4px 4px 0 rgba(0, 0, 0, 0.1), 0 3px 10px 0 rgba(0, 0, 0, 0.12);
   text-align: center;
+}
+
+img[data-responsive-image] {
+  height: auto;
 }
 
 .related-content {
@@ -1085,9 +1093,6 @@ html[data-theme="dark"] .chroma .w {
   .post-content p {
     text-align: left !important;
   }
-  .posts-line-tag {
-    display: none;
-  }
   .posts-line-icon {
     display: none;
   }
@@ -1115,6 +1120,9 @@ html[data-theme="dark"] .chroma .w {
     margin-top: 0;
     font-size: 0.8rem;
     line-height: 1;
+  }
+  .post-index-repeated-year {
+    visibility: visible;
   }
   .post-index-title {
     grid-column: 1 / -1;

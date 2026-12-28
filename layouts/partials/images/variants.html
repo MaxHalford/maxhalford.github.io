@@ -1,0 +1,56 @@
+{{- /* Use local originals under static/img. Keep their public URLs available for zoom. */ -}}
+{{- $result := dict -}}
+{{- $widths := .widths -}}
+{{- $source := .src -}}
+{{- $compression := .compression -}}
+{{- if and (hasPrefix $source "/img/") (not (findRE `[?#]` $source)) -}}
+  {{- $url := try (urls.Parse $source) -}}
+  {{- if not $url.Err -}}
+    {{- $path := strings.TrimPrefix "/" $url.Value.Path -}}
+    {{- $extension := lower (path.Ext $path) -}}
+    {{- $original := resources.Get $path -}}
+    {{- if and $original (in (slice ".jpg" ".jpeg" ".png" ".webp") $extension) -}}
+      {{- $options := "webp q85" -}}
+      {{- if and (eq $extension ".png") (ne $compression "lossy") -}}
+        {{- $options = "webp lossless" -}}
+      {{- end -}}
+      {{- $readWidth := try $original.Width -}}
+      {{- if not $readWidth.Err -}}
+        {{- $width := $readWidth.Value -}}
+        {{- $height := $original.Height -}}
+        {{- with $original.Meta -}}
+          {{- if ge .Orientation 5 -}}
+            {{- $width = $original.Height -}}
+            {{- $height = $readWidth.Value -}}
+          {{- end -}}
+        {{- end -}}
+        {{- $originalSize := len $original.Content -}}
+        {{- $entries := slice -}}
+        {{- $fallback := "" -}}
+        {{- range $widths -}}
+          {{- $targetWidth := cond (lt . $width) . $width -}}
+          {{- $spec := printf "resize %dx %s" $targetWidth $options -}}
+          {{- $generated := try ($original.Filter images.AutoOrient (images.Process $spec)) -}}
+          {{- if $generated.Err -}}
+            {{- break -}}
+          {{- end -}}
+          {{- $variant := $generated.Value -}}
+          {{- if lt (len $variant.Content) $originalSize -}}
+            {{- $url := $variant.RelPermalink -}}
+            {{- $entries = $entries | append (printf "%s %dw" $url $variant.Width) -}}
+            {{- if or (not $fallback) (le $variant.Width 800) -}}
+              {{- $fallback = $url -}}
+            {{- end -}}
+          {{- end -}}
+          {{- if eq $targetWidth $width -}}
+            {{- break -}}
+          {{- end -}}
+        {{- end -}}
+        {{- with $fallback -}}
+          {{- $result = dict "src" . "srcset" (delimit $entries ", ") "width" $width "height" $height -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $result -}}

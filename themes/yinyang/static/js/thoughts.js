@@ -8,21 +8,14 @@
 
   var content = document.getElementById("thoughts-dialog-content");
   var dialogTitle = document.getElementById("thoughts-dialog-title");
-  var dialogDate = document.getElementById("thoughts-dialog-date");
+  var dialogCard = dialog.querySelector(".thoughts-dialog-card");
   var closeButton = dialog.querySelector(".thoughts-dialog-close");
   var articleCache = new Map();
   var activeRequest = 0;
   var activeSticker = null;
 
-  function setHash(key) {
-    var hash = "#idea-" + encodeURIComponent(key);
-    if (window.location.hash !== hash) history.pushState({ thoughts: key }, "", hash);
-  }
-
-  function clearHash() {
-    if (window.location.hash.indexOf("#idea-") === 0) {
-      history.replaceState(null, "", window.location.pathname + window.location.search);
-    }
+  function stickerHash(sticker) {
+    return "#idea-" + encodeURIComponent(sticker.dataset.key);
   }
 
   function hydrateArticle(sticker) {
@@ -58,18 +51,33 @@
       });
   }
 
-  function openIdea(sticker, fromHash) {
+  function openIdea(sticker) {
+    if (dialog.open && activeSticker === sticker) return;
     activeSticker = sticker;
     dialogTitle.textContent = sticker.dataset.title;
-    dialogDate.textContent = sticker.dataset.date;
     hydrateArticle(sticker);
     if (!dialog.open) dialog.showModal();
-    if (!fromHash) setHash(sticker.dataset.key);
-    closeButton.focus();
+    dialogCard.scrollTop = 0;
+    closeButton.focus({ preventScroll: true });
   }
 
-  function closeIdea() {
-    if (dialog.open) dialog.close();
+  function hideIdea() {
+    if (!dialog.open) return;
+    activeRequest += 1;
+    dialog.close();
+    activeSticker.focus({ preventScroll: true });
+    activeSticker = null;
+  }
+
+  function dismissIdea() {
+    if (!dialog.open) return;
+    var openedFromWall = history.state && history.state.thoughts === activeSticker.dataset.key;
+    hideIdea();
+    if (openedFromWall) {
+      history.back();
+    } else {
+      history.replaceState(history.state, "", window.location.pathname + window.location.search);
+    }
   }
 
   stickers.forEach(function (sticker) {
@@ -81,33 +89,31 @@
       }
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      openIdea(sticker, false);
+      var hash = stickerHash(sticker);
+      if (window.location.hash !== hash) history.pushState({ thoughts: sticker.dataset.key }, "", hash);
+      openIdea(sticker);
     });
-
   });
 
-  closeButton.addEventListener("click", closeIdea);
+  closeButton.addEventListener("click", dismissIdea);
   dialog.addEventListener("click", function (event) {
-    if (event.target === dialog) closeIdea();
+    if (event.target === dialog) dismissIdea();
   });
-  dialog.addEventListener("close", function () {
-    activeRequest += 1;
-    clearHash();
-    if (activeSticker) activeSticker.focus({ preventScroll: true });
+  dialog.addEventListener("cancel", function (event) {
+    event.preventDefault();
+    dismissIdea();
   });
 
-  function openFromHash() {
-    if (window.location.hash.indexOf("#idea-") !== 0) return;
-    var key = decodeURIComponent(window.location.hash.slice(6));
-    var sticker = stickers.find(function (item) { return item.dataset.key === key; });
-    if (sticker) openIdea(sticker, true);
+  function syncDialog() {
+    var sticker = stickers.find(function (item) { return stickerHash(item) === window.location.hash; });
+    if (sticker) openIdea(sticker);
+    else hideIdea();
   }
 
-  window.addEventListener("popstate", function () {
-    if (window.location.hash.indexOf("#idea-") === 0) openFromHash();
-    else closeIdea();
-  });
-  openFromHash();
+  window.addEventListener("popstate", syncDialog);
+  window.addEventListener("hashchange", syncDialog);
+  window.addEventListener("pageshow", syncDialog);
+  syncDialog();
 
   var narrowScreen = window.matchMedia("(max-width: 760px)");
 

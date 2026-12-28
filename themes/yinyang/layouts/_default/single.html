@@ -25,7 +25,7 @@
               {{ end }}
                 {{ if isset .Params "tags" }}
                     {{ range $tag := .Params.tags }}
-                        <a class="posts-line-tag" href="/tags/{{ $tag | urlize }}/">{{ $tag }}</a>
+                        <a class="posts-line-tag" href="/tags/{{ $tag | urlize }}/">#{{ $tag }}</a>
                     {{ end }}
                 {{ end }}
             </div>
@@ -39,23 +39,40 @@
           <h2 id="toc">Table of contents</h2>
           {{ .TableOfContents }}
           {{ end }}
-          {{ .Content }}
+          {{ if or (in site.Params.mainSections .Type) (eq .Type "thoughts") }}
+            {{ partial "images/post-content.html" .Content }}
+          {{ else }}
+            {{ .Content }}
+          {{ end }}
         </div>
 
-        <!-- We only want to activate the comments section in production -->
-        {{ if not (eq hugo.Environment "development") }}
-          {{ if in site.Params.mainSections .Type }}
-          <script type="text/javascript">
-            var s = document.createElement('script');
-            s.setAttribute( 'src', 'https://utteranc.es/client.js' );
-            s.setAttribute( 'repo', 'MaxHalford/maxhalford.github.io' );
-            s.setAttribute( 'issue-term', 'pathname' );
-            s.setAttribute( 'crossorigin', 'anonymous' );
-            s.setAttribute( 'async', null );
-            s.setAttribute( 'theme', document.documentElement.getAttribute('data-theme') === 'dark' ? 'github-dark' : 'github-light' );
-            document.body.appendChild( s );
+        {{ if and (not hugo.IsDevelopment) (in site.Params.mainSections .Type) }}
+          <div id="post-comments"></div>
+          <script>
+            (() => {
+              const comments = document.getElementById('post-comments');
+              const load = () => {
+                const script = document.createElement('script');
+                script.src = 'https://utteranc.es/client.js';
+                script.async = true;
+                script.crossOrigin = 'anonymous';
+                script.setAttribute('repo', 'MaxHalford/maxhalford.github.io');
+                script.setAttribute('issue-term', 'pathname');
+                script.setAttribute('theme', document.documentElement.dataset.theme === 'dark' ? 'github-dark' : 'github-light');
+                comments.append(script);
+              };
+              if (!('IntersectionObserver' in window)) {
+                load();
+                return;
+              }
+              const observer = new IntersectionObserver(([entry]) => {
+                if (!entry.isIntersecting) return;
+                observer.disconnect();
+                load();
+              }, { rootMargin: '400px' });
+              observer.observe(comments);
+            })();
           </script>
-          {{ end }}
         {{ end }}
 
         </br>
