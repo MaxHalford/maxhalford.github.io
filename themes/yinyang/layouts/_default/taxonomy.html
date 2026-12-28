@@ -44,7 +44,7 @@
                     <time class="posts-line-date" datetime="{{ .Date.Format "2006-01-02 15:04:05 MST" }}">{{ .Date.Format "2006-01-02"}}</time>
                     {{ if isset .Params "tags" }}
                         {{ range $tag := .Params.tags }}
-                            <a class="posts-line-tag" href="/tags/{{ $tag | urlize }}/">{{ $tag }}</a>
+                            <a class="posts-line-tag" href="/tags/{{ $tag | urlize }}/">#{{ $tag }}</a>
                         {{ end }}
                     {{ end }}
                 </div>

@@ -25,7 +25,7 @@
               {{ end }}
                 {{ if isset .Params "tags" }}
                     {{ range $tag := .Params.tags }}
-                        <a class="posts-line-tag" href="/tags/{{ $tag | urlize }}/">{{ $tag }}</a>
+                        <a class="posts-line-tag" href="/tags/{{ $tag | urlize }}/">#{{ $tag }}</a>
                     {{ end }}
                 {{ end }}
             </div>
