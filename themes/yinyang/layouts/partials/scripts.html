@@ -94,7 +94,7 @@
 
 <script>
 (() => {
-  const images = document.querySelectorAll('img:not(.thoughts-sticker-image)');
+  const images = document.querySelectorAll('img');
   if (!images.length) return;
   for (const image of images) {
     if (!image.hasAttribute('data-zoom-src')) continue;

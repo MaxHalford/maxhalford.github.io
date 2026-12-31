@@ -1,8 +1,7 @@
 <header class="header-parts">
   {{ $isLinks := hasPrefix .RelPermalink "/links/" }}
   {{ $isBio := hasPrefix .RelPermalink "/bio/" }}
-  {{ $isThoughts := hasPrefix .RelPermalink "/blog/thoughts/" }}
-  {{ $isBlog := or .IsHome (and (hasPrefix .RelPermalink "/blog/") (not $isThoughts)) }}
+  {{ $isBlog := or .IsHome (hasPrefix .RelPermalink "/blog/") }}
   {{ if .IsHome }}<h1 class="signatures site-title">{{ else }}<div class="signatures site-title">{{ end }}
     <a href="{{ .Site.LanguagePrefix }}/"
       >{{ or .Site.Params.headTitle .Site.Params.author.name }}</a
@@ -12,7 +11,6 @@
     <a class="header-link" href="/"{{ if $isBlog }} aria-current="page"{{ end }}>Blog</a>
     <a class="header-link" href="/links/"{{ if $isLinks }} aria-current="page"{{ end }}>Links</a>
     <a class="header-link" href="/bio/"{{ if $isBio }} aria-current="page"{{ end }}>Bio</a>
-    <a class="header-link" href="/blog/thoughts/"{{ if $isThoughts }} aria-current="page"{{ end }}>Thoughts</a>
     <a class="header-link" href="https://maxhalford.github.io/squill/">SQL</a>
     <a class="header-link" href="https://maxhalford.github.io/des-potes-et-des-velos/">Cycle touring</a>
     <a class="header-link" href="https://maxhalford.github.io/pub-quiz-flashcards/">Pub quiz</a>
