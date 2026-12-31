@@ -620,64 +620,6 @@ img[data-responsive-image] {
   margin-right: 12px;
 }
 
-/* Showerthoughts */
-
-.thoughts-layout,
-.thoughts-layout > .row,
-.thoughts-shell {
-  min-height: 100vh;
-}
-
-.thoughts-shell {
-  display: flex;
-  flex-direction: column;
-}
-
-.thought-cloud {
-  flex: 1;
-  min-height: 320px;
-  position: relative;
-  margin: 10px 0 20px;
-}
-
-.thought-bubble {
-  position: absolute;
-  max-width: min(280px, 85vw);
-  padding: 9px 13px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--bg);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
-  font-size: 1.05rem;
-  font-weight: 600;
-  text-align: center;
-  animation: thought-float var(--float-time, 7s) ease-in-out var(--float-delay, 0s) infinite alternate;
-}
-
-.thought-bubble:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-  text-decoration: none;
-}
-
-@keyframes thought-float {
-  33% {
-    transform: translate(var(--float-x-1, 35px), var(--float-y-1, -25px));
-  }
-  66% {
-    transform: translate(var(--float-x-2, -30px), var(--float-y-2, 35px));
-  }
-  100% {
-    transform: translate(var(--float-x-3, 45px), var(--float-y-3, 20px));
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .thought-bubble {
-    animation: none;
-  }
-}
-
 /* 9. Details & modal -------------------------------------- */
 
 details {

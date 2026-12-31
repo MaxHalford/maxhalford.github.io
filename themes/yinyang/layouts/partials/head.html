@@ -101,22 +101,11 @@
   {{- if not .IsHome -}}
     {{- $styles = $styles | append "css/github-markdown.min.css" -}}
     {{- $hasHighlightedCode := in .Content `class="chroma"` -}}
-    {{- if and .IsSection (eq .Type "thoughts") -}}
-      {{- range .RegularPages -}}
-        {{- if in .Content `class="chroma"` -}}
-          {{- $hasHighlightedCode = true -}}
-          {{- break -}}
-        {{- end -}}
-      {{- end -}}
-    {{- end -}}
     {{- if $hasHighlightedCode -}}
       {{- $styles = $styles | append "css/highlight/github.css" -}}
     {{- end -}}
   {{- end -}}
   {{- $styles = $styles | append "css/index.css" -}}
-  {{- if eq .RelPermalink "/blog/thoughts/" }}
-    {{- $styles = $styles | append "css/thoughts.css" -}}
-  {{- end }}
   {{- if eq .Layout "freelance" }}
     {{- $styles = $styles | append "css/freelance.css" -}}
   {{- end }}

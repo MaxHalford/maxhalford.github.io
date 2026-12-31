@@ -1,8 +1,6 @@
 ---
 title: No pain no startup
 date: 2025-10-27
-aliases:
-  - /blog/thoughts/2025-10-27-startup-pain-management/
 ---
 
 I've been working at Carbonfact for close to 4 years. Two other people and I were the first hires. I got to build a large share of the initial systems. I've been involved in many business decisions, but I've mostly actively contributed to technical aspects.
