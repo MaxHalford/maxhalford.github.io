@@ -190,7 +190,7 @@ toc: sidebar
 - [The Data Science Hierarchy of Needs - Monica Rogati](https://hackernoon.com/the-ai-hierarchy-of-needs-18f111fcc007)
 - [Tuesday Changes Everything - Jesper Juul](https://www.jesperjuul.net/ludologist/2010/06/08/tuesday-changes-everything-a-mathematical-puzzle/)
 - [Doing Named Entity Recognition? Don't optimize for F1 - Christopher Manning](https://nlpers.blogspot.com/2006/08/doing-named-entity-recognition-dont.html) -- A rather niche topic, but well explained.
-- [Lessons learned building an ML trading system that turned \\$5k into \\$200k](https://archive.ph/A7298#selection-63.0-63.72)
+- [Lessons learned building an ML trading system that turned $5k into $200k](https://archive.ph/A7298#selection-63.0-63.72)
 - [Common statistical tests are linear models (or: how to teach stats) - Jonas Kristoffer Lindeløv](https://lindeloev.github.io/tests-as-linear/)
 - [Kelly Can't Fail - John Mount](https://win-vector.com/2024/12/19/kelly-cant-fail/)
 
